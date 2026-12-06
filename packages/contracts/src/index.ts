@@ -3,12 +3,22 @@ import { z } from 'zod';
 export const uuidSchema = z.uuid();
 export const decimalCounterSchema = z.string().regex(/^(0|[1-9]\d*)$/);
 export const requestIdSchema = z.uuid();
+export const validationDetailSchema = z.object({
+  path: z
+    .string()
+    .min(1)
+    .max(128)
+    .regex(/^[a-zA-Z0-9_.[\]-]+$/),
+  message: z.string().min(1).max(200),
+});
+export const validationDetailsSchema = z.array(validationDetailSchema).max(32);
+export type ValidationDetail = z.infer<typeof validationDetailSchema>;
 export const apiErrorSchema = z.object({
   error: z.object({
-    code: z.string().min(1),
+    code: z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/),
     message: z.string().min(1),
     requestId: requestIdSchema,
-    details: z.array(z.object({ path: z.string(), message: z.string() })).default([]),
+    details: validationDetailsSchema.default([]),
   }),
 });
 export type ApiErrorResponse = z.infer<typeof apiErrorSchema>;
@@ -19,6 +29,8 @@ export const paginationMetaSchema = z.object({
   hasMore: z.boolean(),
   limit: z.number().int().min(1).max(100),
 });
+export type PaginationMeta = z.infer<typeof paginationMetaSchema>;
+export type PaginatedResponse<T> = { data: T[]; meta: PaginationMeta };
 export const paginatedResponseSchema = <T extends z.ZodType>(item: T) =>
   z.object({ data: z.array(item), meta: paginationMetaSchema });
 export const livenessSchema = z.object({ status: z.literal('ok') });

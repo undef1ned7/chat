@@ -1,6 +1,7 @@
 import { Controller, Get, Res } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { respond } from '../../common/http-result';
 import { HealthService } from './health.service';
 import { livenessResponseSchema, readinessResponseSchema } from '@relay/contracts';
 import { z } from 'zod';
@@ -16,7 +17,7 @@ export class HealthController {
     schema: z.toJSONSchema(livenessResponseSchema, { target: 'openapi-3.0' }) as SchemaObject,
   })
   live() {
-    return this.health.live();
+    return respond(this.health.live());
   }
   @Get('ready')
   @ApiOperation({ summary: 'Readiness; executes a bounded PostgreSQL query' })
@@ -31,6 +32,6 @@ export class HealthController {
   async ready(@Res({ passthrough: true }) response: Response) {
     const result = await this.health.ready();
     if (result.status !== 'ok') response.status(503);
-    return result;
+    return respond(result);
   }
 }

@@ -25,3 +25,20 @@ Source of truth: specification 1.2. Earlier specification files are historical. 
 8. Review diff, ignored secrets, dependencies and actual status.
 
 Security, accessibility, localization and tests accompany each implemented feature. Do not begin Sprint 1 until the user approves the Sprint 0 checkpoint; failed or unavailable required checks keep Foundation incomplete.
+
+## Independent Foundation review corrections
+
+- P1-01: bounded HTTP requests, network/timeout/cancellation distinctions, validated public errors/details.
+- P1-02/P1-03: explicit response envelopes/204 behavior and safe extensible domain/validation error normalization, tested with test-only controllers.
+- P1-04: guarded TEST_DATABASE_URL and run-owned temporary PostgreSQL databases; never reuse/drop application databases.
+- P2-01/P2-02: automatic FSD boundary checks and persistent, failure-tolerant nonsecret preferences.
+- CI: build/start isolated Compose, verify frontend/liveness/readiness, always clean up its resources.
+
+## Mandatory prerequisite before Sprint 2 (P2-03)
+
+- Configure Vite Socket.IO WebSocket forwarding (`ws: true`) against the actual authenticated socket transport.
+- Configure a dedicated Nginx Socket.IO location, HTTP/1.1 Upgrade/Connection headers, proxy timeouts and production WSS/TLS.
+- Test the handshake, upgrade, reconnect and two independent authorized clients through both proxies.
+- Do not mark real-time infrastructure ready until these checks pass. No Gateway is implemented in Foundation.
+
+After the review-fix commit is published, create/reuse the feature-to-master PR, report GitHub Actions status and stop for another independent review. Sprint 1 still requires separate user approval.

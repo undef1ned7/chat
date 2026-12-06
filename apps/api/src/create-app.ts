@@ -15,6 +15,10 @@ export async function createApp(): Promise<INestApplication> {
     bodyParser: true,
     abortOnError: false,
   });
+  configureApp(app);
+  return app;
+}
+export function configureApp(app: INestApplication): void {
   const config = app.get(ConfigService<Environment, true>);
   app.useLogger(app.get(Logger));
   app.use((request: Request, response: Response, next: NextFunction) => {
@@ -42,5 +46,4 @@ export async function createApp(): Promise<INestApplication> {
     );
     SwaggerModule.setup('api/docs', app, document);
   }
-  return app;
 }

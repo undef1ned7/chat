@@ -1,3 +1,4 @@
+import { readPreference, savePreference } from '@/shared/lib/preferences';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 const resources = {
@@ -50,10 +51,14 @@ const resources = {
 };
 void i18n.use(initReactI18next).init({
   resources,
-  lng: 'ru',
+  lng: readPreference('relay.language', ['ru', 'en'], 'ru'),
   fallbackLng: 'en',
   supportedLngs: ['ru', 'en'],
   interpolation: { escapeValue: false },
   initAsync: false,
 });
 export { i18n };
+
+i18n.on('languageChanged', (language) => {
+  if (language === 'ru' || language === 'en') savePreference('relay.language', language);
+});

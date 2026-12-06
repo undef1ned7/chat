@@ -16,12 +16,13 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm db:generate && pnpm --filter @relay/contracts build && pnpm -r typecheck",
     "test": "pnpm test:unit && pnpm test:integration",
-    "test:unit": "pnpm db:generate && pnpm --filter @relay/contracts build && pnpm -r test:unit",
-    "test:integration": "pnpm db:generate && pnpm --filter @relay/contracts build && pnpm --filter @relay/api test:integration",
+    "test:unit": "node --test tooling/eslint/fsd-boundaries.test.mjs && pnpm db:generate && pnpm --filter @relay/contracts build && pnpm -r test:unit",
+    "test:integration": "pnpm --filter @relay/api test:integration",
     "test:e2e": "playwright test",
     "db:generate": "pnpm --filter @relay/api db:generate",
     "db:migrate": "pnpm --filter @relay/api db:migrate",
-    "db:migrate:deploy": "pnpm --filter @relay/api db:migrate:deploy"
+    "db:migrate:deploy": "pnpm --filter @relay/api db:migrate:deploy",
+    "test:compose": "node scripts/compose-smoke.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

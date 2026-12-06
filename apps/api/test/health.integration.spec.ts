@@ -11,6 +11,10 @@ describe('HTTP health with PostgreSQL', () => {
     app = await createApp();
     await app.init();
     expect(await app.get(DatabaseService).isAvailable()).toBe(true);
+    const rows = await app.get(DatabaseService).$queryRaw<
+      { current_database: string }[]
+    >`SELECT current_database()`;
+    expect(rows[0]?.current_database).toMatch(/^relay_test_run_[a-f0-9]{32}$/);
   });
   afterAll(async () => {
     await app?.close();

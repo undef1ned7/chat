@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { App } from './app';
 describe('application shell', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await i18n.changeLanguage('ru');
     useAppearance.setState({ theme: 'system' });
   });

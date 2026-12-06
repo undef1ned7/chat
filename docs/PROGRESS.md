@@ -1,82 +1,58 @@
 # Implementation progress
 
-Source of truth: specification **1.2**. Current checkpoint: **Sprint 0 — Foundation, DONE locally**. No Sprint 1 work has started. Status labels: TODO, IN_PROGRESS, BLOCKED, DONE.
+Source of truth: specification **1.2**. Current scope: **Sprint 0 independent review fixes** on `feat/relay-foundation`. Original foundation commit: `83fea07f830b327d2432debe6e5a165ab862c7c8`. Sprint 1 has not started. Status labels: TODO, IN_PROGRESS, BLOCKED, DONE.
 
-## Deliverables
+This is the local verification record accompanying the fix commit. Git and the PR are authoritative for the published revision and live GitHub Actions status; this document does not substitute local results for remote CI.
 
-| Work                                          | Status | Evidence                                                                                                                                                                     |
-| --------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Preserve prototype/user files and Git history | DONE   | `frontend/` and `backend/` have no diff; all user specification versions remain; existing Git history preserved                                                              |
-| Feature branch                                | DONE   | `feat/relay-foundation`; publication explicitly authorized for independent review; no production deployment                                                                  |
-| pnpm workspace and lockfile                   | DONE   | Node 24.21.0, pnpm 10.32.1; exact direct versions; frozen installation verified                                                                                              |
-| Shared runtime contracts                      | DONE   | Both applications import `@relay/contracts`; response/error/pagination/health/primitives schemas; 2 unit tests                                                               |
-| React/FSD foundation                          | DONE   | Router, Query provider, local appearance store, Tailwind/shadcn-style Button, RU/EN, themes, error boundary, 404, HTTP client, env validation; 6 unit tests                  |
-| NestJS foundation                             | DONE   | Config validation, modular health/database services, response/error envelopes, request ID, Pino, Helmet, allowlisted CORS, development OpenAPI, shutdown hooks; 2 unit tests |
-| PostgreSQL and Prisma                         | DONE   | Generated client, bounded real readiness query and committed relay namespace migration; applied to dev and separate test databases                                           |
-| Integration tests                             | DONE   | 4 HTTP tests against real PostgreSQL in `relay_test`; unavailable-database path makes a real failed connection                                                               |
-| Production build                              | DONE   | Contracts, API and frontend build successfully                                                                                                                               |
-| Smoke E2E                                     | DONE   | 2 Playwright tests: desktop and mobile; production web build, localization/theme/routing/browser errors                                                                      |
-| Docker Compose                                | DONE   | Images built; migration job exits 0; PostgreSQL/API/web healthy; health endpoints through Nginx                                                                              |
-| Dev command                                   | DONE   | `pnpm dev` starts all watchers; HTTP 200 frontend/API/Vite proxy; development processes stopped after verification                                                           |
-| CI configuration                              | DONE   | Frozen install, format/lint/types/unit/integration/build/E2E and Docker image build configured                                                                               |
-| Remote GitHub CI execution                    | TODO   | Not executed; workflow triggers on pull requests and main/master pushes, not feature-branch publication alone; local checks passed                                           |
-| Documentation and review                      | DONE   | README, plan, architecture, accepted ADR, AGENTS scope append, diff and credential scan checked                                                                              |
-| Sprint 1 — Authentication                     | TODO   | Requires explicit user confirmation at this checkpoint                                                                                                                       |
+## Review findings
 
-## Executed verification
+| Finding                      | Status | Implementation and evidence                                                                                                                                                                                                                                           |
+| ---------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1-01 HTTP client            | DONE   | Typed client error codes, NETWORK_ERROR, configurable deadline/TIMEOUT, caller AbortError (including body reads), Headers/Signal support, bounded validated details; private body/messages discarded; regression tests                                                |
+| P1-02 response interceptor   | DONE   | Explicit HttpResult/respond/respondPage typed against contracts; pagination meta preserved; raw data property is not treated as an envelope; empty 204; health preserved; unit and test-only controller integration tests                                             |
+| P1-03 domain errors          | DONE   | Stable codes, explicit safe public messages/status/details, request IDs; fixed safe Zod validation messages; framework/unknown internals never reflected; unit/integration tests                                                                                      |
+| P1-04 test database safety   | DONE   | Explicit TEST_DATABASE_URL and NODE_ENV=test; loopback dedicated *_test control database distinct from app; fresh random run-owned database, migrations and guarded Jest setup; cleanup on success/failure; actual unsafe-launch rejection and fault cleanup verified |
+| P2-01 FSD enforcement        | DONE   | Local ESLint rule for upward imports, cross-slice imports and slice public APIs, including aliases/relative paths/re-exports/dynamic literals; regression fixtures in unit command; no new dependencies                                                               |
+| P2-02 preference persistence | DONE   | Only nonsecret theme/language stored; missing/corrupt/denied/quota fallback; RU/EN and light/dark/system tested; reload and OS theme changes tested in browsers                                                                                                       |
+| P2-03 real-time prerequisite | DONE   | README/architecture/plan explicitly require Vite/Nginx WebSocket upgrade configuration and tests before Sprint 2; actual proxy/Gateway implementation remains TODO                                                                                                    |
+| CI Compose verification      | DONE   | Build/start isolated project with random temporary credentials and ports, frontend/live/ready assertions, finally cleanup of own containers/network/volume/images; success and injected failure paths verified                                                        |
+| Documentation                | DONE   | README, architecture, ADR, plan and this record updated                                                                                                                                                                                                               |
+| Sprint 1 Authentication      | TODO   | Separate user approval required after repeat independent review                                                                                                                                                                                                       |
 
-| Command / scenario                                       | Result                                                                                                                         |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm install`                                           | PASS; initial dependency resolution and lockfile creation                                                                      |
-| `pnpm install --frozen-lockfile --offline`               | PASS; cached lockfile consistency                                                                                              |
-| `CI=true corepack pnpm install --frozen-lockfile`        | PASS; clean reinstall using the normal user store, no dependency on temporary tooling                                          |
-| `pnpm db:generate`                                       | PASS                                                                                                                           |
-| `pnpm db:migrate:deploy`                                 | PASS on `relay` and `relay_test`                                                                                               |
-| `pnpm db:migrate --create-only --name foundation_verify` | PASS against `relay_test`; generated an empty verification migration, removed without applying it                              |
-| `pnpm format` / `pnpm format:check`                      | PASS                                                                                                                           |
-| `pnpm lint`                                              | PASS                                                                                                                           |
-| `pnpm typecheck`                                         | PASS for all active packages                                                                                                   |
-| `pnpm test:unit`                                         | PASS: 10 tests across contracts/web/API                                                                                        |
-| `pnpm test:integration`                                  | PASS: 4 tests; final run against separate real `relay_test` database                                                           |
-| `pnpm test`                                              | PASS: unit plus integration                                                                                                    |
-| `pnpm build`                                             | PASS; production frontend bundle without chunk-size warnings                                                                   |
-| `pnpm exec playwright install chromium`                  | PASS                                                                                                                           |
-| `pnpm test:e2e`                                          | PASS: 2 desktop/mobile smoke tests                                                                                             |
-| `docker compose build`                                   | PASS: API, migration and web images                                                                                            |
-| `docker compose up -d --build --wait`                    | PASS; migration exits 0, long-running services healthy                                                                         |
-| Real PostgreSQL stop/restart                             | PASS: readiness 503, liveness 200 during outage; readiness returns 200 after recovery                                          |
-| API SIGTERM shutdown/restart                             | PASS: shutdown completes without forced SIGKILL; Nest propagates SIGTERM (container exit 143), then restarts healthy           |
-| Production `/api/docs`                                   | PASS: HTTP 404, documentation disabled                                                                                         |
-| Browser through Compose/Nginx at 360px                   | PASS: rendered heading and no page errors; mobile screenshot inspected                                                         |
-| `git diff --check` and prototype diff                    | PASS; historical implementation unchanged                                                                                      |
-| Secret review                                            | PASS for local generated credential and private-key patterns in reviewable files; `.env` and generated/build artifacts ignored |
+## Required local checks
 
-Initial failures in URL validation, Swagger schema typing, logger DI and database port publication were corrected before the passing runs. No required local check remains failing or blocked. These checks establish Foundation behavior, not full messenger behavior or production certification.
+| Check                                                  | Actual result                                                                                                     |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile`                       | PASS; dependency versions and lockfile unchanged; no added dependencies                                           |
+| `pnpm format:check`                                    | PASS                                                                                                              |
+| `pnpm lint`                                            | PASS, including FSD boundaries                                                                                    |
+| `pnpm typecheck`                                       | PASS for all active packages                                                                                      |
+| `pnpm test:unit`                                       | PASS: 22 frontend, 21 API, 2 contracts tests, plus 1 Node FSD suite (46 total)                                    |
+| `NODE_ENV=test LOG_LEVEL=silent pnpm test:integration` | PASS: 8 tests against a fresh real PostgreSQL database; migrated and removed by the guarded runner                |
+| `pnpm build`                                           | PASS: contracts/API/web production output                                                                         |
+| `CI=true pnpm test:e2e`                                | PASS: 4 tests across desktop/mobile                                                                               |
+| `pnpm test:compose`                                    | PASS: production images and frontend/live/ready checks; isolated resources cleaned                                |
+| Compose injected failure after startup                 | PASS: expected nonzero exit and no remaining containers/networks/volumes for that project                         |
+| Integration injected failure after database creation   | PASS: expected nonzero exit; no run-owned databases remain; application/control databases preserved               |
+| Unsafe integration launch                              | PASS: production NODE_ENV and non-test database rejected before access                                            |
+| Diff/prototype/secrets review                          | PASS: only Foundation fixes; prototype and user specifications preserved; local credentials/build output excluded |
 
-## Environment and operating state
+The initial restricted E2E attempt could not open a listening port (EPERM); the same tests passed with local-port permission. A formatting issue and unnecessary regex escapes were corrected; no check was disabled. Optional dependency lifecycle-script warnings remain from the existing pnpm allowlist and do not affect the passing checks.
 
-Node 24.21.0; npm 11.19.0; pnpm 10.32.1; Docker 29.4.0; Compose 5.1.2. OrbStack was started for verification. Corepack shims are enabled in the existing user PATH directory `~/.npm-global/bin`; writing shims to `/usr/local/bin` was denied by filesystem ownership, so a user-owned location was used successfully.
+## Technical decisions
 
-A local `.env` with a random database password was created and is ignored by Git and Docker. No real secrets are committed or included in browser assets. The local Compose application is left running at <http://localhost:8080>; PostgreSQL is bound only to loopback port 5433. Stop it with `docker compose stop`; its data volume is preserved.
+- Explicit server envelope objects replace property-name heuristics; shared contracts remain framework-independent.
+- Domain errors carry deliberately public fields. Unknown exceptions and framework messages are sanitized; Zod input/custom internal messages are not echoed.
+- HTTP timeouts cover fetch and body consumption. Caller cancellation remains AbortError, not NETWORK_ERROR or TIMEOUT. No token refresh behavior was added.
+- Each integration invocation creates a fresh UUID-named database on the explicit test server. Only that owned name is ever dropped; the control and application databases are not mutated or deleted. Native Node 24 TypeScript loading is used only for the test runner's small safety helper.
+- Local settings persist without secrets, and failure to access storage does not block the UI.
+- CI smoke uses an isolated Compose project, random credentials and dynamic loopback ports. Finally cleanup also handles failures; SIGINT/SIGTERM request orderly cleanup. SIGKILL/daemon loss cannot guarantee cleanup and require manual inspection of the printed isolated project name.
 
-## Scope and remaining limitations
+## Remaining limitations and review checkpoint
 
-- Authentication, email, conversations, messages, sockets, files and demo are TODO in later sprints. No corresponding DTO/module stubs were added.
-- Redis, S3/MinIO and Mailpit are not Foundation dependencies. Forms, Socket.IO and auth libraries will be added when first used.
-- Theme/language preferences are currently in memory; persistent account preferences belong to later work.
-- The original prototype's npm lockfiles remain as historical artifacts outside the workspace. The active workspace has one root pnpm lockfile.
-- Remote GitHub Actions execution and production deployment have not happened. Local Docker uses HTTP; production TLS and later-release acceptance remain future work.
-- Smoke tests are not a full accessibility audit or load test. No performance or coverage target from later releases is claimed achieved.
-- pnpm intentionally permits only Prisma/engine/esbuild lifecycle scripts; optional watcher rebuild and Scarf lifecycle scripts are not required for the verified builds.
-
-## Changed artifacts
-
-Active implementation: `apps/api/`, `apps/web/`, `packages/contracts/`, `infrastructure/`, `tests/e2e/`. Root configuration: package/workspace/lockfile, Node/pnpm pins, TypeScript, ESLint, Prettier, Playwright, `.env.example`, Docker ignore/Compose and CI workflow. Documentation: README, architecture, implementation plan, this progress file, ADR-001 and an appended scope section in the existing AGENTS.md. Historical prototype and user specifications were preserved.
-
-## Independent review publication checkpoint
-
-The user authorized one foundation commit and a normal push of `feat/relay-foundation` to `origin` for independent review. No merge, force push, production deployment or Sprint 1 work is authorized. The commit message is `feat: initialize Relay Chat monorepo foundation`. The resulting commit SHA and remote branch verification are reported after publication; Git is authoritative for the published revision.
-
-Before preparing this review commit, lint, format:check, typecheck, all 10 unit tests, all 4 integration tests against the separate real `relay_test` database, the production build and both desktop/mobile E2E tests were rerun successfully. The existing prototype was compared against HEAD and remains unchanged.
-
-The entire candidate file set was inspected and scanned for the actual local database credential, private-key blocks and common access-token patterns. No matching credentials or forbidden artifacts were found. `.gitignore` and `.dockerignore` now additionally exclude private keys, local PostgreSQL directories/backups, logs, caches and temporary files. Ignore rules were checked against representative forbidden paths while keeping `.env.example`, migration SQL and the lockfile eligible for version control. The final staged index is checked again before commit.
+- Authentication, messages, Socket.IO Gateway, attachments and demo are not implemented. No Sprint 1 work was started.
+- Vite/Nginx currently proxy HTTP only. WebSocket upgrade, reconnect and WSS/TLS verification are mandatory before Sprint 2.
+- Integration tests currently support loopback PostgreSQL only and require a test role with CREATEDB permission. Remote test hosts and database query parameters are intentionally rejected. Configure TEST_DATABASE_URL explicitly; never substitute a production URL.
+- The existing dev Compose project is independent of smoke projects and is preserved. Stop it with `docker compose stop`; its volume remains intact.
+- Remote CI is triggered by creating/reusing the feature-to-master PR after publishing the fix commit. Its result must be read from PR checks and the final task report.
+- The authorized checkpoint commit message is `fix(foundation): address independent code review findings`; normal push and PR creation are authorized. Merge, force push, production deployment and starting Sprint 1 remain prohibited.

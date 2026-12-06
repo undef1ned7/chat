@@ -1,3 +1,4 @@
+import fsdBoundaries from './tooling/eslint/fsd-boundaries.mjs';
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
@@ -31,8 +32,13 @@ export default tseslint.config(
   },
   {
     files: ['apps/web/src/**/*.{ts,tsx}'],
-    plugins: { 'react-hooks': hooks, 'react-refresh': refresh },
+    plugins: {
+      'react-hooks': hooks,
+      'react-refresh': refresh,
+      fsd: { rules: { boundaries: fsdBoundaries } },
+    },
     rules: {
+      'fsd/boundaries': 'error',
       ...hooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['error', { allowConstantExport: true }],
     },

@@ -14,7 +14,7 @@ Pin Node 24.21.0, pnpm 10.32.1 and direct dependencies. Use NestJS 11 with TypeS
 
 Use PostgreSQL only for required infrastructure. The initial migration creates the application's `relay` schema. No placeholder tables or application-level dummy writes are needed. Use a one-shot migration container before API readiness and an unprivileged Nginx runtime. Mailpit belongs to the first actual email feature.
 
-Theme primitives use the shadcn approach (owned component source, Radix Slot, CVA, Tailwind utilities) with components.json for further additions. Contrast-adjusted primary colors are used for text/buttons; the original proposed accent is not assumed to pass every contrast pairing. Theme preference and language currently last for the active tab only. React Hook Form, Socket.IO, JWT and Argon2id will be installed with their first actual feature instead of remaining unused Foundation dependencies. Backend value imports used by decorator metadata are retained for dependency injection.
+Theme primitives use the shadcn approach (owned component source, Radix Slot, CVA, Tailwind utilities) with components.json for further additions. Contrast-adjusted primary colors are used for text/buttons; the original proposed accent is not assumed to pass every contrast pairing. Theme and language persist through a failure-tolerant localStorage boundary for nonsecret settings; missing or invalid values fall back to System/Russian. React Hook Form, Socket.IO, JWT and Argon2id will be installed with their first actual feature instead of remaining unused Foundation dependencies. Backend value imports used by decorator metadata are retained for dependency injection.
 
 ## Alternatives
 
