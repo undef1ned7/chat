@@ -1,0 +1,38 @@
+{
+  "name": "relay-chat",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=24.21.0 <25",
+    "pnpm": "10.32.1"
+  },
+  "scripts": {
+    "dev": "pnpm db:generate && pnpm --filter @relay/contracts build && pnpm --filter @relay/api build && pnpm --parallel --filter @relay/contracts --filter @relay/web --filter @relay/api dev",
+    "build": "pnpm db:generate && pnpm -r build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm db:generate && pnpm --filter @relay/contracts build && pnpm -r typecheck",
+    "test": "pnpm test:unit && pnpm test:integration",
+    "test:unit": "pnpm db:generate && pnpm --filter @relay/contracts build && pnpm -r test:unit",
+    "test:integration": "pnpm db:generate && pnpm --filter @relay/contracts build && pnpm --filter @relay/api test:integration",
+    "test:e2e": "playwright test",
+    "db:generate": "pnpm --filter @relay/api db:generate",
+    "db:migrate": "pnpm --filter @relay/api db:migrate",
+    "db:migrate:deploy": "pnpm --filter @relay/api db:migrate:deploy"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.0.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

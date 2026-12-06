@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+frontend/
+backend/
+relay-chat-TZ*.md
+**/dist/
+**/node_modules/
+**/src/generated/
+coverage/
+playwright-report/
+test-results/
