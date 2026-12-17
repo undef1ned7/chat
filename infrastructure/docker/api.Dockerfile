@@ -7,6 +7,7 @@ COPY packages/contracts ./packages/contracts
 COPY apps/api ./apps/api
 COPY apps/web/package.json ./apps/web/package.json
 RUN pnpm install --frozen-lockfile --filter @relay/api...
+RUN pnpm exec tsc --version
 RUN pnpm --filter @relay/contracts build
 RUN DATABASE_URL=postgresql://build:build@localhost/build pnpm db:generate
 RUN pnpm --filter @relay/api build

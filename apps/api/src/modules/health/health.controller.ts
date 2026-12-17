@@ -5,7 +5,7 @@ import { respond } from '../../common/http-result';
 import { HealthService } from './health.service';
 import { livenessResponseSchema, readinessResponseSchema } from '@relay/contracts';
 import { z } from 'zod';
-import type { SchemaObject } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
+import type { SchemaObject } from '@nestjs/swagger';
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

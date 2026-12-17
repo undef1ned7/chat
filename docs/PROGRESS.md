@@ -44,7 +44,7 @@ The initial restricted E2E attempt could not open a listening port (EPERM); the 
 - Explicit server envelope objects replace property-name heuristics; shared contracts remain framework-independent.
 - Domain errors carry deliberately public fields. Unknown exceptions and framework messages are sanitized; Zod input/custom internal messages are not echoed.
 - HTTP timeouts cover fetch and body consumption. Caller cancellation remains AbortError, not NETWORK_ERROR or TIMEOUT. No token refresh behavior was added.
-- Each integration invocation creates a fresh UUID-named database on the explicit test server. Only that owned name is ever dropped; the control and application databases are not mutated or deleted. Native Node 24 TypeScript loading is used only for the test runner's small safety helper.
+- Each integration invocation creates a fresh UUID-named database on the explicit test server. Only that owned name is ever dropped; the control and application databases are not mutated or deleted. The test runner safety helper uses checked CommonJS/JSDoc shared with Jest.
 - Local settings persist without secrets, and failure to access storage does not block the UI.
 - CI smoke uses an isolated Compose project, random credentials and dynamic loopback ports. Finally cleanup also handles failures; SIGINT/SIGTERM request orderly cleanup. SIGKILL/daemon loss cannot guarantee cleanup and require manual inspection of the printed isolated project name.
 
@@ -56,3 +56,11 @@ The initial restricted E2E attempt could not open a listening port (EPERM); the 
 - The existing dev Compose project is independent of smoke projects and is preserved. Stop it with `docker compose stop`; its volume remains intact.
 - Remote CI is triggered by creating/reusing the feature-to-master PR after publishing the fix commit. Its result must be read from PR checks and the final task report.
 - The authorized checkpoint commit message is `fix(foundation): address independent code review findings`; normal push and PR creation are authorized. Merge, force push, production deployment and starting Sprint 1 remain prohibited.
+
+## TypeScript upgrade checkpoint
+
+Registry latest: 7.0.2; newest stable 6.x: 6.0.3. All active packages use exactly 6.0.3. ts-jest 29.4.15 declares >=4.3 <7, and typescript-eslint 8.74.0 declares >=4.8.4 <6.1.0; no forced peers or prereleases are used. ADR-002 records official TypeScript 6/7 and Jest references. Deprecated node10/baseUrl were removed; API/contracts NodeNext retain CommonJS output; decorator metadata/strict checks remain enabled.
+
+Compiler CLI version 6.0.3 verified at root and in all three workspace packages. Typecheck, 46 unit checks, 8 real PostgreSQL HTTP/DI/OpenAPI integration tests, production build and 4 browser tests passed after resolving the modern resolver's Swagger export and Prisma/Jest imports. Frozen install, format/lint, the Jest VM test launch and Compose verification passed before the checkpoint commit. Docker builder execution independently reported Version 6.0.3; the temporary verification tag was removed. Docker builder stages print their compiler version from the updated lockfile. Foundation merge is authorized only after new PR CI is successful and conflicts are absent. Sprint 1 authorization is now granted, but implementation starts only after Foundation merge.
+
+Resume verification on 2026-12-17: frozen install, root/recursive compiler versions, format, lint, typecheck, 46 unit checks, 8 isolated PostgreSQL integration tests, production build, 4 E2E checks and Compose smoke passed again. OrbStack was restarted after the initial database preflight failed; application data was preserved. The isolated smoke project `relay-smoke-4d029c8cb463` was cleaned up. Registry recheck still reports latest stable TypeScript 7.0.2 and compatible compiler-API peer ranges.

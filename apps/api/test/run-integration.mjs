@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import pg from 'pg';
-import { validateTestDatabase } from './support/database-safety.ts';
+import { validateTestDatabase } from './support/database-safety.cjs';
 if (existsSync('../../.env')) process.loadEnvFile('../../.env');
 let child;
 let interrupted = false;
@@ -41,7 +41,15 @@ async function main() {
     await run('pnpm', ['db:migrate:deploy'], env);
     await run(
       'pnpm',
-      ['exec', 'jest', '--config', 'jest.integration.config.mjs', '--runInBand'],
+      [
+        'exec',
+        'node',
+        '--experimental-vm-modules',
+        'node_modules/jest/bin/jest.js',
+        '--config',
+        'jest.integration.config.mjs',
+        '--runInBand',
+      ],
       env,
     );
   } finally {

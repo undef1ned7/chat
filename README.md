@@ -14,7 +14,7 @@ See [actual verification status](docs/PROGRESS.md) for checks and limitations. A
 
 ## Requirements
 
-Node.js **24.21.0**, pnpm **10.32.1**, Docker with Compose and a running daemon. Use `.nvmrc` with your Node version manager. Enable Corepack with `corepack enable`; `corepack pnpm --version` must resolve the pinned package manager. If the system binary directory is not writable, enable shims in a user-owned directory already in PATH, for example `corepack enable --install-directory "$HOME/.npm-global/bin" pnpm`. If Corepack is unavailable, install `pnpm@10.32.1` explicitly.
+Node.js **24.21.0**, pnpm **10.32.1**, TypeScript **6.0.3**, Docker with Compose and a running daemon. Use `.nvmrc` with your Node version manager. Enable Corepack with `corepack enable`; `corepack pnpm --version` must resolve the pinned package manager. If the system binary directory is not writable, enable shims in a user-owned directory already in PATH, for example `corepack enable --install-directory "$HOME/.npm-global/bin" pnpm`. If Corepack is unavailable, install `pnpm@10.32.1` explicitly.
 
 ## Local development
 
@@ -146,3 +146,7 @@ frontend, backend    Unmodified historical prototype, outside workspace
 The historical prototype is not security-reviewed for deployment and is not part of CI or Docker. Its original npm lockfiles are retained as archive artifacts; the active workspace uses only root `pnpm-lock.yaml`.
 
 See [architecture](docs/architecture.md), [decisions](docs/adr/001-foundation.md) and [implementation plan](docs/IMPLEMENTATION_PLAN.md). No production deployment or push is performed by the local workflow.
+
+## TypeScript compatibility
+
+The active workspace pins TypeScript 6.0.3 uniformly. npm latest is 7.0.2, but ts-jest (<7) and typescript-eslint (<6.1) still require the compiler API available in 6.x. See [ADR-002](docs/adr/002-typescript-6.md) for registry ranges, official references and migration details. NodeNext resolution preserves CommonJS API/contracts output; web uses Bundler resolution without baseUrl. Legacy decorators and metadata remain enabled. Jest's VM flag supports Prisma dynamic imports only in tests.

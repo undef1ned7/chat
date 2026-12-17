@@ -7,7 +7,7 @@
     "dev": "concurrently -k \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch dist/main.js\"",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test:unit": "jest --config jest.config.cjs",
+    "test:unit": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.config.cjs",
     "test:integration": "node test/run-integration.mjs",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -43,6 +43,6 @@
     "prisma": "7.10.1",
     "supertest": "7.3.2",
     "ts-jest": "29.4.15",
-    "typescript": "5.9.3"
+    "typescript": "6.0.3"
   }
 }

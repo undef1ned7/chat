@@ -6,6 +6,7 @@ COPY packages/contracts ./packages/contracts
 COPY apps/web ./apps/web
 COPY apps/api/package.json ./apps/api/package.json
 RUN pnpm install --frozen-lockfile --filter @relay/web...
+RUN pnpm exec tsc --version
 RUN pnpm --filter @relay/contracts build && pnpm --filter @relay/web build
 
 FROM nginxinc/nginx-unprivileged:1.28.0-alpine

@@ -1,6 +1,7 @@
-type TestEnvironment = Record<string, string | undefined>;
-const databaseTarget = (value: string): URL => {
-  let url: URL;
+/** @typedef {Record<string, string | undefined>} TestEnvironment */
+/** @param {string} value @returns {URL} */
+const databaseTarget = (value) => {
+  let url;
   try {
     url = new URL(value);
   } catch {
@@ -13,9 +14,10 @@ const databaseTarget = (value: string): URL => {
     throw new Error('Invalid test database configuration');
   return url;
 };
-const sameServer = (a: URL, b: URL) =>
-  a.hostname === b.hostname && (a.port || '5432') === (b.port || '5432');
-export function validateTestDatabase(environment: TestEnvironment): string {
+/** @param {URL} a @param {URL} b */
+const sameServer = (a, b) => a.hostname === b.hostname && (a.port || '5432') === (b.port || '5432');
+/** @param {TestEnvironment} environment @returns {string} */
+function validateTestDatabase(environment) {
   if (environment.NODE_ENV !== 'test') throw new Error('Integration tests require NODE_ENV=test');
   if (!environment.TEST_DATABASE_URL)
     throw new Error('Integration tests require explicit TEST_DATABASE_URL');
@@ -40,7 +42,8 @@ export function validateTestDatabase(environment: TestEnvironment): string {
   }
   return test.href;
 }
-export function validateIsolatedDatabase(environment: TestEnvironment): void {
+/** @param {TestEnvironment} environment @returns {void} */
+function validateIsolatedDatabase(environment) {
   const base = new URL(validateTestDatabase({ ...environment, DATABASE_URL: undefined }));
   if (!environment.DATABASE_URL)
     throw new Error('Integration tests must be started by the isolated runner');
@@ -55,3 +58,5 @@ export function validateIsolatedDatabase(environment: TestEnvironment): void {
   )
     throw new Error('Integration tests must use their runner-owned isolated database');
 }
+
+module.exports = { validateTestDatabase, validateIsolatedDatabase };

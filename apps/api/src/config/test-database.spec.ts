@@ -1,4 +1,7 @@
-import { validateIsolatedDatabase, validateTestDatabase } from '../../test/support/database-safety';
+import {
+  validateIsolatedDatabase,
+  validateTestDatabase,
+} from '../../test/support/database-safety.cjs';
 const valid = {
   NODE_ENV: 'test',
   DATABASE_URL: 'postgresql://user:pass@localhost:5433/relay',

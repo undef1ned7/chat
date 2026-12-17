@@ -10,7 +10,7 @@ The existing repository is a small React/Express native-WebSocket prototype. Spe
 
 Keep the historical `frontend/` and `backend/` unchanged outside the workspace. Build active applications in `apps/` and share validated transport contracts through `packages/contracts`. Keep the existing AGENTS.md instructions and append current scope guidance. Do not create empty slices, general repositories, shared config packages or future domain modules.
 
-Pin Node 24.21.0, pnpm 10.32.1 and direct dependencies. Use NestJS 11 with TypeScript 5.9 rather than combining the latest NestJS ESM major with an unrelated TypeScript major. Use Prisma 7 with the PostgreSQL driver adapter and generated CommonJS client. The same generated client is compiled into API output. Vitest covers frontend/contracts; Jest covers NestJS. Shared contracts build before consumers.
+Pin Node 24.21.0, pnpm 10.32.1 and direct dependencies. Use NestJS 11 with the TypeScript 6.0.3 compatibility baseline (ADR-002) rather than combining the latest NestJS ESM major with an unrelated TypeScript major. Use Prisma 7 with the PostgreSQL driver adapter and generated CommonJS client. The same generated client is compiled into API output. Vitest covers frontend/contracts; Jest covers NestJS. Shared contracts build before consumers.
 
 Use PostgreSQL only for required infrastructure. The initial migration creates the application's `relay` schema. No placeholder tables or application-level dummy writes are needed. Use a one-shot migration container before API readiness and an unprivileged Nginx runtime. Mailpit belongs to the first actual email feature.
 
