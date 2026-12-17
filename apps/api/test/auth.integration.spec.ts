@@ -147,6 +147,39 @@ describe('Authentication with real PostgreSQL and SMTP', () => {
     expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
     expect(await db.user.count()).toBe(1);
   });
+  it.each(['_', '%'])(
+    'never treats %s in email as a wildcard during login and recovery',
+    async (character) => {
+      account.email = account.email.replace('_', character);
+      await db.user.create({
+        data: {
+          email: account.email.replace(character, 'x'),
+          username: 'literal_other',
+          displayName: 'Other Person',
+          passwordHash: await app.get(PasswordService).hash(password),
+          emailVerifiedAt: new Date(),
+        },
+      });
+      if (character === '%') {
+        await call('post', '/auth/register', account).expect(422);
+        await call('post', '/auth/login', { email: account.email, password }).expect(422);
+        await call('post', '/auth/forgot-password', { email: account.email }).expect(422);
+        expect(await db.session.count()).toBe(0);
+        expect(await db.passwordResetToken.count()).toBe(0);
+        return;
+      }
+      await register();
+      const session = await login();
+      const me = await call('get', '/users/me', undefined, session.accessToken).expect(200);
+      expect(apiResponseSchema(ownUserSchema).parse(me.body).data.email).toBe(account.email);
+      await call('post', '/auth/forgot-password', { email: account.email }).expect(200);
+      const token = await emailToken(account.email, 'reset-password');
+      const reset = await db.passwordResetToken.findUniqueOrThrow({
+        where: { id: token.split('.')[0]! },
+      });
+      expect(reset.userId).toBe(apiResponseSchema(ownUserSchema).parse(me.body).data.id);
+    },
+  );
   it('rejects weak passwords, unknown fields and malformed input', async () => {
     await call('post', '/auth/register', { ...account, password: 'password123456' }).expect(422);
     await call('post', '/auth/register', { ...account, userId: randomUUID() }).expect(422);

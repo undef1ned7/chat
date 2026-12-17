@@ -38,14 +38,18 @@ export class AuthService {
     await this.sendToken(user.id, 'verify-email');
     return { success: true } as const;
   }
+  private async findAccountByEmail(email: string) {
+    const matches = await this.db.$queryRaw<
+      { id: string }[]
+    >`SELECT id FROM relay.users WHERE lower(email)=lower(${email}) LIMIT 1`;
+    return matches[0] ? this.db.user.findUnique({ where: { id: matches[0].id } }) : null;
+  }
   async login(input: LoginInput, meta: { ipAddress: string; userAgent?: string }) {
     const identity = `${meta.ipAddress}:${input.email}`;
     await this.limits.consume('login-ip', meta.ipAddress, 60, 900000);
     await this.limits.assertLoginAllowed(identity);
     await this.limits.assertLoginAllowed(input.email);
-    const user = await this.db.user.findFirst({
-      where: { email: { equals: input.email, mode: 'insensitive' } },
-    });
+    const user = await this.findAccountByEmail(input.email);
     const valid = await this.passwords.verify(
       user?.deletedAt ? null : (user?.passwordHash ?? null),
       input.password,
@@ -89,10 +93,8 @@ export class AuthService {
     await this.limits.consume('forgot-ip', ip, 3, 3600000);
     await this.limits.consume('forgot-email', email, 3, 3600000);
     await this.mail.assertAvailable();
-    const user = await this.db.user.findFirst({
-      where: { email: { equals: email, mode: 'insensitive' }, deletedAt: null },
-    });
-    if (user) await this.sendToken(user.id, 'reset-password');
+    const user = await this.findAccountByEmail(email);
+    if (user && !user.deletedAt) await this.sendToken(user.id, 'reset-password');
     return { success: true } as const;
   }
   async verifyEmail(value: string) {
