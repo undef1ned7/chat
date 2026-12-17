@@ -90,7 +90,7 @@ Never claim that untested functionality is working.
 ## Current implementation scope
 
 - `relay-chat-TZ-v1.2.md` is the current specification; earlier versions are historical.
-- Current work is Sprint 0 only. Do not start Authentication without user confirmation.
+- Sprint 0 is merged. Sprint 1 Authentication is explicitly authorized; do not start Sprint 2 or merge the Authentication PR.
 - Active workspace: `apps/web`, `apps/api`, `packages/contracts`.
 - Preserve `frontend/` and `backend/` as the original prototype; they are outside workspace checks.
 - Do not overwrite existing user changes.

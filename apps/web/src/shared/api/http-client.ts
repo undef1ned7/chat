@@ -13,7 +13,34 @@ export class ApiError<Code extends string = string> extends Error {
     this.name = 'ApiError';
   }
 }
-export type RequestOptions = RequestInit & { timeoutMs?: number };
+export type RequestOptions = RequestInit & { timeoutMs?: number; authenticated?: boolean };
+export type AuthenticationHooks = {
+  prepare: (
+    method: string,
+    signal: AbortSignal,
+  ) => Promise<{ accessToken?: string; csrfToken?: string }>;
+  refresh: (signal: AbortSignal) => Promise<void>;
+  revoked: () => void;
+};
+let authenticationHooks: AuthenticationHooks | undefined;
+export function configureAuthentication(hooks: AuthenticationHooks) {
+  authenticationHooks = hooks;
+}
+export async function withCancellation<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) throw signal.reason;
+  let abort: () => void = () => {};
+  try {
+    return await Promise.race([
+      operation,
+      new Promise<never>((_resolve, reject) => {
+        abort = () => reject(signal.reason);
+        signal.addEventListener('abort', abort, { once: true });
+      }),
+    ]);
+  } finally {
+    signal.removeEventListener('abort', abort);
+  }
+}
 const cancellationError = (reason: unknown): DOMException =>
   reason instanceof DOMException && reason.name === 'AbortError'
     ? reason
@@ -25,7 +52,12 @@ export async function requestJson<T>(
 ): Promise<T> {
   if (!path.startsWith('/') || path.startsWith('//'))
     throw new Error('Expected a relative API path');
-  const { timeoutMs = 10_000, signal: callerSignal, ...requestOptions } = options;
+  const {
+    timeoutMs = 10_000,
+    signal: callerSignal,
+    authenticated = true,
+    ...requestOptions
+  } = options;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 300_000)
     throw new RangeError('Invalid request timeout');
   const controller = new AbortController();
@@ -48,6 +80,19 @@ export async function requestJson<T>(
     if (controller.signal.aborted) throw controller.signal.reason;
     const headers = new Headers(requestOptions.headers);
     if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    const method = (requestOptions.method ?? 'GET').toUpperCase();
+    const hooks = authenticated ? authenticationHooks : undefined;
+    const prepare = async () => {
+      if (!hooks) return;
+      const auth = await withCancellation(
+        hooks.prepare(method, controller.signal),
+        controller.signal,
+      );
+      if (auth.accessToken) headers.set('Authorization', `Bearer ${auth.accessToken}`);
+      if (auth.csrfToken) headers.set('X-CSRF-Token', auth.csrfToken);
+    };
+    if (hooks) await prepare();
+    if (controller.signal.aborted) throw controller.signal.reason;
     let response: Response;
     try {
       response = await fetch(`${environment.VITE_API_URL.replace(/\/$/, '')}${path}`, {
@@ -59,6 +104,21 @@ export async function requestJson<T>(
     } catch (error) {
       if (controller.signal.aborted) throw error;
       throw new ApiError<ClientErrorCode>(0, 'NETWORK_ERROR');
+    }
+    if (response.status === 401 && hooks && ['GET', 'HEAD'].includes(method)) {
+      await withCancellation(hooks.refresh(controller.signal), controller.signal);
+      await prepare();
+      try {
+        response = await fetch(`${environment.VITE_API_URL.replace(/\/$/, '')}${path}`, {
+          ...requestOptions,
+          credentials: 'include',
+          headers,
+          signal: controller.signal,
+        });
+      } catch (error) {
+        if (controller.signal.aborted) throw error;
+        throw new ApiError<ClientErrorCode>(0, 'NETWORK_ERROR');
+      }
     }
     let body: unknown;
     try {
@@ -72,6 +132,13 @@ export async function requestJson<T>(
     }
     if (!response.ok) {
       const parsed = apiErrorSchema.safeParse(body);
+      if (
+        hooks &&
+        response.status === 401 &&
+        parsed.success &&
+        ['SESSION_INVALID', 'UNAUTHORIZED'].includes(parsed.data.error.code)
+      )
+        hooks.revoked();
       throw new ApiError(
         response.status,
         parsed.success ? parsed.data.error.code : 'HTTP_ERROR',

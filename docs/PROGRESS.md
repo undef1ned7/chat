@@ -1,6 +1,6 @@
 # Implementation progress
 
-Source of truth: specification **1.2**. Current scope: **Sprint 0 independent review fixes** on `feat/relay-foundation`. Original foundation commit: `83fea07f830b327d2432debe6e5a165ab862c7c8`. Sprint 1 has not started. Status labels: TODO, IN_PROGRESS, BLOCKED, DONE.
+Source of truth: specification **1.2**. Current scope: **Sprint 1 Authentication**, IN_PROGRESS on `feat/authentication`. Foundation PR #1 was merged after successful head CI run `49990709374`; TypeScript commit `f579237203ba9efb0651dec288efecbce52a542b`, merge `a03c33cea29f7e328a498e0e710c6f874e50e4a6`. User explicitly authorized Sprint 1 and publication of its separate PR, without merge. Status labels: TODO, IN_PROGRESS, BLOCKED, DONE.
 
 This is the local verification record accompanying the fix commit. Git and the PR are authoritative for the published revision and live GitHub Actions status; this document does not substitute local results for remote CI.
 
@@ -50,12 +50,12 @@ The initial restricted E2E attempt could not open a listening port (EPERM); the 
 
 ## Remaining limitations and review checkpoint
 
-- Authentication, messages, Socket.IO Gateway, attachments and demo are not implemented. No Sprint 1 work was started.
+- Historical Foundation checkpoint: Authentication had not started. The current Sprint 1 section below supersedes that status. Messages, Socket.IO Gateway, attachments and demo remain unimplemented.
 - Vite/Nginx currently proxy HTTP only. WebSocket upgrade, reconnect and WSS/TLS verification are mandatory before Sprint 2.
 - Integration tests currently support loopback PostgreSQL only and require a test role with CREATEDB permission. Remote test hosts and database query parameters are intentionally rejected. Configure TEST_DATABASE_URL explicitly; never substitute a production URL.
 - The existing dev Compose project is independent of smoke projects and is preserved. Stop it with `docker compose stop`; its volume remains intact.
 - Remote CI is triggered by creating/reusing the feature-to-master PR after publishing the fix commit. Its result must be read from PR checks and the final task report.
-- The authorized checkpoint commit message is `fix(foundation): address independent code review findings`; normal push and PR creation are authorized. Merge, force push, production deployment and starting Sprint 1 remain prohibited.
+- The authorized checkpoint commit message is `fix(foundation): address independent code review findings`; normal push and PR creation are authorized. At that historical checkpoint, merge and Sprint 1 required further approval; the subsequent user request authorized Foundation merge and Sprint 1. Force push and production deployment remain prohibited.
 
 ## TypeScript upgrade checkpoint
 
@@ -64,3 +64,14 @@ Registry latest: 7.0.2; newest stable 6.x: 6.0.3. All active packages use exactl
 Compiler CLI version 6.0.3 verified at root and in all three workspace packages. Typecheck, 46 unit checks, 8 real PostgreSQL HTTP/DI/OpenAPI integration tests, production build and 4 browser tests passed after resolving the modern resolver's Swagger export and Prisma/Jest imports. Frozen install, format/lint, the Jest VM test launch and Compose verification passed before the checkpoint commit. Docker builder execution independently reported Version 6.0.3; the temporary verification tag was removed. Docker builder stages print their compiler version from the updated lockfile. Foundation merge is authorized only after new PR CI is successful and conflicts are absent. Sprint 1 authorization is now granted, but implementation starts only after Foundation merge.
 
 Resume verification on 2026-12-17: frozen install, root/recursive compiler versions, format, lint, typecheck, 46 unit checks, 8 isolated PostgreSQL integration tests, production build, 4 E2E checks and Compose smoke passed again. OrbStack was restarted after the initial database preflight failed; application data was preserved. The isolated smoke project `relay-smoke-4d029c8cb463` was cleaned up. Registry recheck still reports latest stable TypeScript 7.0.2 and compatible compiler-API peer ranges.
+
+## Sprint 1 implementation and acceptance
+
+- Implemented Auth/Users/Sessions/Mail modules, global default-protected guard, shared strict Zod inputs/DTOs, OpenAPI routes, additive Prisma/SQL migration and PostgreSQL auth counters.
+- Implemented Argon2id, JWT signature/expiry/issuer/audience/session validation, deleted/unverified checks, refresh generation transactions with row locks and partial UNIQUE, conflict/replay/lost-response handling, password/email one-time tokens and real SMTP/Mailpit.
+- Implemented responsive localized Login/Register/Verify/Forgot/Reset/Profile/Security pages, RHF/Zod forms, password visibility/remember-me, guest/protected routes, query-backed profile/settings, reload restoration, memory-only access token, cross-tab refresh/exit and cache clearing.
+- Integration tests: 34 passed on isolated PostgreSQL with real SMTP, including concurrency, three transactional fault triggers, replay, lifecycle CHECK, deleted accounts, expiry, session ownership/revocation, CSRF, limits, production Secure cookies/configuration, SMTP failure and token retention.
+- Unit checks: 59 passed (25 API, 29 web, 4 contracts, 1 FSD), including HIBP fail-closed, Unicode/Argon2, single-flight, bounded 409 retries, cancellation/timeout, safe request retry and stale refresh after logout.
+- Local acceptance DONE: frozen install, root/recursive TypeScript 6.0.3, Prisma generation, format, lint, typecheck, 59 unit checks, 34 isolated integration tests, production build and E2E passed. E2E: 7 passed without retries; one duplicate desktop recovery/session scenario is deliberately skipped for mobile, whose main authentication flow passes. Compose production-image smoke passed and cleaned `relay-smoke-97a74ec702d9`.
+- Remote acceptance is reported by the Authentication PR checks for its exact head; publishing and waiting for CI follow the local checkpoint. The PR must remain open for independent review. See its live checks for the current remote result rather than treating local results as CI.
+- No chats, messaging, attachments, Gateway, Redis, S3 or deployment were added. Socket session revocation remains mandatory for Sprint 2. Privacy/notifications/account deletion remain P1.

@@ -42,3 +42,14 @@ Security, accessibility, localization and tests accompany each implemented featu
 - Do not mark real-time infrastructure ready until these checks pass. No Gateway is implemented in Foundation.
 
 After the review-fix commit is published, create/reuse the feature-to-master PR, report GitHub Actions status and stop for another independent review. Sprint 1 still requires separate user approval.
+
+## Authorized Sprint 1 acceptance
+
+Foundation PR #1 is merged after TypeScript 6.0.3 migration and green CI. The subsequent user request authorizes Authentication on `feat/authentication` and publication of a separate PR; it must remain open for independent review. Sprint 2 remains out of scope.
+
+1. Add users/settings, sessions/generations, one-time tokens and PostgreSQL auth counters with database constraints.
+2. Implement protected HTTP identity, real SMTP, password operations, ordered transactional refresh and immediate HTTP revocation.
+3. Prove uniqueness/concurrency, rollback at each rotation step, replay/conflict/lost response, deletion/expiry/verification, CSRF/limits and production cookie policy against isolated PostgreSQL.
+4. Implement query-backed profile, localized forms, guest/protected routes, volatile access storage, bounded single-flight/cross-tab refresh and session management.
+5. Run E2E against real API, run-owned database and SMTP, including reload, two tabs, profile persistence, recovery and revocation.
+6. Review complete diff/new files for secrets/artifacts, preserve prototype, run all required checks, commit/push and create the Authentication PR. Report actual CI and stop before merge/Sprint 2.

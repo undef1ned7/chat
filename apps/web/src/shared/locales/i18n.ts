@@ -1,9 +1,11 @@
+import { authEnglish, authRussian } from './auth';
 import { readPreference, savePreference } from '@/shared/lib/preferences';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 const resources = {
   en: {
     translation: {
+      auth: authEnglish,
       skip: 'Skip to content',
       language: 'Language',
       theme: 'Theme',
@@ -13,7 +15,7 @@ const resources = {
       eyebrow: 'A space for your conversations',
       title: 'Stay close. Keep the conversation going.',
       description:
-        'Relay Chat is taking shape. Account registration and messaging will arrive in the next development stages.',
+        'Create your account, verify your email and manage your sessions. Messaging is coming in a later sprint.',
       foundation: 'The foundation is ready to grow.',
       detail: 'A focused start for private conversations, built with care.',
       home: 'Home',
@@ -27,6 +29,7 @@ const resources = {
   },
   ru: {
     translation: {
+      auth: authRussian,
       skip: 'Перейти к содержимому',
       language: 'Язык',
       theme: 'Тема',
@@ -36,7 +39,7 @@ const resources = {
       eyebrow: 'Место для ваших разговоров',
       title: 'Будьте ближе. Продолжайте общение.',
       description:
-        'Relay Chat развивается. Регистрация и переписка появятся на следующих этапах разработки.',
+        'Создайте аккаунт, подтвердите email и управляйте сессиями. Переписка появится на следующем этапе.',
       foundation: 'Основа для будущего общения.',
       detail: 'Первый шаг к личной переписке, созданной с вниманием к деталям.',
       home: 'Главная',
