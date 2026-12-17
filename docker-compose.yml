@@ -16,6 +16,12 @@ services:
       timeout: 3s
       retries: 10
     networks: [database]
+  mailpit:
+    image: axllent/mailpit:v1.28.2
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025'
+    networks: [edge]
   migrate:
     build:
       context: .
@@ -35,8 +41,16 @@ services:
       target: runtime
     init: true
     environment:
-      NODE_ENV: production
+      NODE_ENV: ${API_NODE_ENV:-development}
       APP_PORT: 3000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET}
+      APP_URL: ${COMPOSE_APP_URL:-http://localhost:8080}
+      SMTP_HOST: ${COMPOSE_SMTP_HOST:-mailpit}
+      SMTP_PORT: ${COMPOSE_SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@relay.local}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       DATABASE_URL: postgresql://${POSTGRES_USER:-relay}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-relay}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
       LOG_LEVEL: ${LOG_LEVEL:-info}

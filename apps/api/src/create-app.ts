@@ -27,6 +27,10 @@ export function configureApp(app: INestApplication): void {
     next();
   });
   app.use(helmet());
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith('/api/v1')) res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   app.setGlobalPrefix('api/v1', {
     exclude: [
       { path: 'health/live', method: RequestMethod.GET },
@@ -42,7 +46,7 @@ export function configureApp(app: INestApplication): void {
   if (config.get('NODE_ENV') !== 'production') {
     const document = SwaggerModule.createDocument(
       app,
-      new DocumentBuilder().setTitle('Relay Chat API').setVersion('0.1.0').build(),
+      new DocumentBuilder().setTitle('Relay Chat API').setVersion('0.1.0').addBearerAuth().build(),
     );
     SwaggerModule.setup('api/docs', app, document);
   }

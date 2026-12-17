@@ -1,3 +1,4 @@
+import { Public } from '../auth/security';
 import { Controller, Get, Res } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
@@ -6,6 +7,7 @@ import { HealthService } from './health.service';
 import { livenessResponseSchema, readinessResponseSchema } from '@relay/contracts';
 import { z } from 'zod';
 import type { SchemaObject } from '@nestjs/swagger';
+@Public()
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

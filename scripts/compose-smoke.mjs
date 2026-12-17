@@ -16,7 +16,13 @@ const env = {
   POSTGRES_PASSWORD: password,
   POSTGRES_PORT: '0',
   WEB_PORT: '0',
-  CORS_ORIGINS: 'http://localhost',
+  CORS_ORIGINS: 'https://relay.example',
+  APP_URL: 'https://relay.example',
+  COMPOSE_APP_URL: 'https://relay.example',
+  API_NODE_ENV: 'production',
+  JWT_ACCESS_SECRET: randomBytes(32).toString('hex'),
+  MAILPIT_SMTP_PORT: '0',
+  MAILPIT_UI_PORT: '0',
 };
 const args = ['compose', '--env-file', envFile, '--project-name', project];
 await writeFile(envFile, '', { mode: 0o600 });

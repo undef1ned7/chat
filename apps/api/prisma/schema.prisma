@@ -1,10 +1,117 @@
 generator client {
-  provider = "prisma-client"
-  output = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
   moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
-  schemas = ["relay"]
+  schemas  = ["relay"]
+}
+
+model User {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  email              String                   @db.VarChar(254)
+  username           String                   @db.VarChar(24)
+  displayName        String                   @map("display_name") @db.VarChar(50)
+  passwordHash       String?                  @map("password_hash")
+  bio                String?                  @db.VarChar(200)
+  emailVerifiedAt    DateTime?                @map("email_verified_at") @db.Timestamptz
+  lastSeenAt         DateTime?                @map("last_seen_at") @db.Timestamptz
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime                 @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt          DateTime?                @map("deleted_at") @db.Timestamptz
+  sessions           Session[]
+  verificationTokens EmailVerificationToken[]
+  resetTokens        PasswordResetToken[]
+  settings           UserSettings?
+
+  @@map("users")
+  @@schema("relay")
+}
+
+model UserSettings {
+  userId   String @id @map("user_id") @db.Uuid
+  theme    String @default("system") @db.VarChar(6)
+  language String @default("ru") @db.VarChar(2)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+  @@schema("relay")
+}
+
+model Session {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @map("user_id") @db.Uuid
+  tokenFamilyId String         @unique @default(uuid()) @map("token_family_id") @db.Uuid
+  userAgent     String?        @map("user_agent") @db.VarChar(512)
+  ipAddress     String?        @map("ip_address") @db.Inet
+  expiresAt     DateTime       @map("expires_at") @db.Timestamptz
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  lastUsedAt    DateTime?      @map("last_used_at") @db.Timestamptz
+  revokedAt     DateTime?      @map("revoked_at") @db.Timestamptz
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId, expiresAt])
+  @@map("sessions")
+  @@schema("relay")
+}
+
+model RefreshToken {
+  id           String        @id @db.Uuid
+  sessionId    String        @map("session_id") @db.Uuid
+  generation   Int
+  secretHash   Bytes         @map("secret_hash")
+  issuedAt     DateTime      @default(now()) @map("issued_at") @db.Timestamptz
+  expiresAt    DateTime      @map("expires_at") @db.Timestamptz
+  consumedAt   DateTime?     @map("consumed_at") @db.Timestamptz
+  revokedAt    DateTime?     @map("revoked_at") @db.Timestamptz
+  replacedById String?       @unique @map("replaced_by_id") @db.Uuid
+  session      Session       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  replacedBy   RefreshToken? @relation("generations", fields: [replacedById], references: [id])
+  replaces     RefreshToken? @relation("generations")
+
+  @@unique([sessionId, generation])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+  @@schema("relay")
+}
+
+model EmailVerificationToken {
+  id         String    @id @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  Bytes     @map("token_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("email_verification_tokens")
+  @@schema("relay")
+}
+
+model PasswordResetToken {
+  id         String    @id @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  Bytes     @map("token_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+  @@schema("relay")
+}
+
+model AuthRateLimit {
+  key       String   @id @db.VarChar(64)
+  attempts  Int
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+
+  @@index([expiresAt])
+  @@map("auth_rate_limits")
+  @@schema("relay")
 }

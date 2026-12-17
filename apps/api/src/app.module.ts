@@ -1,3 +1,7 @@
+import { SecurityModule } from './modules/auth/security.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
+import { SessionsModule } from './modules/sessions/sessions.module';
 import { randomUUID } from 'node:crypto';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
@@ -47,6 +51,10 @@ export class AppModule {
             },
           }),
         }),
+        SecurityModule,
+        AuthModule,
+        UsersModule,
+        SessionsModule,
         HealthModule,
       ],
     };
