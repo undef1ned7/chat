@@ -1,3 +1,4 @@
+import { Public } from '../src/modules/auth/security';
 import { Controller, Get, HttpCode, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -7,6 +8,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/create-app';
 import { DomainError } from '../src/common/domain-error';
 import { respond, respondPage } from '../src/common/http-result';
+@Public()
 @Controller('review-fixture')
 class FixtureController {
   @Get('ordinary') ordinary() {

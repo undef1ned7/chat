@@ -8,6 +8,12 @@ export default defineConfig(({ mode }) => {
     envDir: '../..',
     plugins: [react(), tailwindcss()],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+    preview: {
+      proxy: {
+        '/health': env.API_PROXY_TARGET || 'http://localhost:3000',
+        '/api': env.API_PROXY_TARGET || 'http://localhost:3000',
+      },
+    },
     server: {
       port: 5173,
       strictPort: true,

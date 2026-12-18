@@ -4,6 +4,7 @@ describe('environment validation', () => {
     expect(
       validateEnvironment({
         DATABASE_URL: 'postgresql://relay:secret@localhost/relay',
+        JWT_ACCESS_SECRET: 'unit-test-only-secret-32-characters',
         APP_PORT: '3001',
       }).APP_PORT,
     ).toBe(3001);
@@ -14,7 +15,11 @@ describe('environment validation', () => {
       { DATABASE_URL: 'https://secret.example' },
     ]) {
       expect(() =>
-        validateEnvironment({ DATABASE_URL: 'postgresql://localhost/relay', ...changes }),
+        validateEnvironment({
+          DATABASE_URL: 'postgresql://localhost/relay',
+          JWT_ACCESS_SECRET: 'unit-test-only-secret-32-characters',
+          ...changes,
+        }),
       ).toThrow('Invalid environment:');
     }
     expect(() => validateEnvironment({ DATABASE_URL: 'sensitive-secret' })).toThrow(

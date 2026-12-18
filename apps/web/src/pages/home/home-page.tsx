@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { MessageCircle, ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppearanceControls } from '@/features/appearance';
@@ -33,6 +34,10 @@ export function HomePage() {
           <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">
             {t('description')}
           </p>
+          <div className="mt-8 flex gap-5 text-primary">
+            <Link to="/auth/login">{t('auth.login')}</Link>
+            <Link to="/auth/register">{t('auth.register')}</Link>
+          </div>
         </section>
         <aside className="rounded-2xl border border-border bg-card p-8 shadow-sm">
           <div className="mb-10 flex items-center justify-between text-primary">

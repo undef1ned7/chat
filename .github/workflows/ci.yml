@@ -23,6 +23,9 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U relay_test -d relay_test"
           --health-interval 5s --health-timeout 3s --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.28.2
+        ports: ['1025:1025', '8025:8025']
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://relay_test:ci_ephemeral_password@localhost:5432/relay
