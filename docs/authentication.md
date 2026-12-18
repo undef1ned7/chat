@@ -2,6 +2,8 @@
 
 Foundation PR #1 is merged. Authentication uses a separate feature branch and requires independent review before merge. This implementation is not a substitute for a deployment security audit.
 
+Independent review findings (P1-01 through P1-04, P2-01) have been addressed in this revision. See PROGRESS.md for details.
+
 ## Local setup
 
 Keep `.env` ignored. Set `JWT_ACCESS_SECRET` using `openssl rand -hex 32`; do not reuse a published fixture value. Keep the existing PostgreSQL credentials/volume. Run:

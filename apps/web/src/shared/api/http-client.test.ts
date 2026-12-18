@@ -93,13 +93,17 @@ describe('HTTP boundary', () => {
       'fetch',
       vi.fn().mockResolvedValue(new Response(JSON.stringify({ value: 'wrong' }))),
     );
-    await expect(requestJson('/example', z.object({ value: z.number() }))).rejects.toMatchObject({
+    await expect(
+      requestJson('/example', z.object({ value: z.number() }), { authenticated: false }),
+    ).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
     });
   });
   it('normalizes a malformed successful response without reflecting its body', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('private non-JSON body')));
-    await expect(requestJson('/example', z.unknown())).rejects.toMatchObject({
+    await expect(
+      requestJson('/example', z.unknown(), { authenticated: false }),
+    ).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
       message: 'INVALID_RESPONSE',
     });
@@ -110,7 +114,10 @@ describe('HTTP boundary', () => {
       .mockResolvedValue(new Response('<html>private error</html>', { status: 502 }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(
-      requestJson('/example', z.unknown(), { headers: new Headers({ 'X-Test': 'retained' }) }),
+      requestJson('/example', z.unknown(), {
+        headers: new Headers({ 'X-Test': 'retained' }),
+        authenticated: false,
+      }),
     ).rejects.toMatchObject({ status: 502, code: 'HTTP_ERROR' });
     expect(fetchMock.mock.calls[0]?.[1].headers.get('X-Test')).toBe('retained');
     expect(fetchMock.mock.calls[0]?.[1].signal).toBeInstanceOf(AbortSignal);
@@ -133,7 +140,9 @@ describe('HTTP boundary', () => {
         ),
       ),
     );
-    await expect(requestJson('/example', z.unknown())).rejects.toMatchObject({
+    await expect(
+      requestJson('/example', z.unknown(), { authenticated: false }),
+    ).rejects.toMatchObject({
       status: 422,
       code: 'VALIDATION_FAILED',
       message: 'VALIDATION_FAILED',
@@ -158,7 +167,9 @@ describe('HTTP boundary', () => {
         ),
       ),
     );
-    await expect(requestJson('/example', z.unknown())).rejects.toMatchObject({
+    await expect(
+      requestJson('/example', z.unknown(), { authenticated: false }),
+    ).rejects.toMatchObject({
       code: 'HTTP_ERROR',
       details: [],
     });
@@ -175,7 +186,9 @@ describe('HTTP boundary', () => {
         ),
       ),
     );
-    await expect(requestJson('/example', z.unknown())).rejects.toMatchObject({
+    await expect(
+      requestJson('/example', z.unknown(), { authenticated: false }),
+    ).rejects.toMatchObject({
       code: 'HTTP_ERROR',
       message: 'HTTP_ERROR',
     });
@@ -183,7 +196,9 @@ describe('HTTP boundary', () => {
   it('handles HTTP 204 and removes the timeout after success', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
-    await expect(requestJson('/example', z.undefined())).resolves.toBeUndefined();
+    await expect(
+      requestJson('/example', z.undefined(), { authenticated: false }),
+    ).resolves.toBeUndefined();
     expect(vi.getTimerCount()).toBe(0);
   });
   it('rejects unsafe public URLs', () => {

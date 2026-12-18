@@ -91,7 +91,7 @@ export class AccessService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService<Environment, true>,
   ) {}
-  issue(userId: string, sessionId: string) {
+  issue(userId: string, sessionId: string, generation: number) {
     return {
       accessToken: this.jwt.sign(
         { sid: sessionId },
@@ -106,6 +106,7 @@ export class AccessService {
       ),
       expiresIn: 900,
       sessionId,
+      generation,
     };
   }
   async verify(token: string) {

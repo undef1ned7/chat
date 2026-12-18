@@ -8,6 +8,7 @@ import {
 } from '@relay/contracts';
 import { viewerKey } from '@/entities/viewer';
 import { requestJson, getCsrf, setSession, clearSession, withSessionLock } from '@/shared/api';
+
 export function useAuthActions() {
   const cache = useQueryClient();
   return {
@@ -21,7 +22,12 @@ export function useAuthActions() {
           headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
           body: JSON.stringify(input),
         });
-        setSession(result.data);
+        setSession({
+          accessToken: result.data.accessToken,
+          expiresIn: result.data.expiresIn,
+          sessionId: result.data.sessionId,
+          generation: result.data.generation,
+        });
         cache.setQueryData(
           viewerKey,
           (await requestJson('/users/me', apiResponseSchema(ownUserSchema))).data,

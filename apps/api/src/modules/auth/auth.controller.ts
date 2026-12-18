@@ -84,7 +84,7 @@ export class AuthController {
       ipAddress: req.ip ?? '127.0.0.1',
       userAgent: req.headers['user-agent'],
     });
-    const access = this.access.issue(result.session.userId, result.session.id);
+    const access = this.access.issue(result.session.userId, result.session.id, result.generation);
     this.cookies.setRefresh(res, result.refreshToken, result.session.expiresAt);
     return respond(access);
   }
@@ -95,7 +95,7 @@ export class AuthController {
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.limits.consume('refresh', req.ip ?? 'unknown', 120, 60000);
     const result = await this.sessions.rotate(this.cookies.refresh(req));
-    const access = this.access.issue(result.session.userId, result.session.id);
+    const access = this.access.issue(result.session.userId, result.session.id, result.generation);
     this.cookies.setRefresh(res, result.refreshToken, result.session.expiresAt);
     return respond(access);
   }

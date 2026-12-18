@@ -65,7 +65,7 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
         },
       });
     });
-    return { session, refreshToken: token.token };
+    return { session, refreshToken: token.token, generation: 0 };
   }
   async rotate(value: string | undefined) {
     const parsed = parseToken(value);
@@ -109,18 +109,19 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
       });
       if (consumed.count !== 1) throw authError('REFRESH_IN_PROGRESS', 409);
       const next = issueToken();
+      const nextGeneration = token.generation + 1;
       await tx.refreshToken.create({
         data: {
           id: next.id,
           sessionId: session.id,
-          generation: token.generation + 1,
+          generation: nextGeneration,
           secretHash: next.secretHash,
           expiresAt: session.expiresAt,
         },
       });
       await tx.refreshToken.update({ where: { id: token.id }, data: { replacedById: next.id } });
       await tx.session.update({ where: { id: session.id }, data: { lastUsedAt: now } });
-      return { session, refreshToken: next.token };
+      return { session, refreshToken: next.token, generation: nextGeneration };
     });
     if ('error' in result) {
       if (result.error === 'REFRESH_REPLAY')

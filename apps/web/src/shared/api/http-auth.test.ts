@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { ApiError, configureAuthentication, requestJson } from './http-client';
+import { setSessionIdentity, clearSessionIdentity } from './session-identity';
 const schema = z.object({ data: z.string() });
 const unauthorized = () =>
   new Response(
@@ -17,6 +18,7 @@ const unauthorized = () =>
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  clearSessionIdentity();
 });
 describe('authenticated HTTP boundary', () => {
   it('refreshes and retries a GET once while preserving caller headers', async () => {
@@ -29,6 +31,7 @@ describe('authenticated HTTP boundary', () => {
       refresh,
       revoked: vi.fn(),
     });
+    setSessionIdentity({ sessionId: 'test-session', generation: 1 });
     const fetch = vi
       .fn()
       .mockResolvedValueOnce(unauthorized())
@@ -51,6 +54,7 @@ describe('authenticated HTTP boundary', () => {
       refresh,
       revoked,
     });
+    setSessionIdentity({ sessionId: 'test-session', generation: 1 });
     const fetch = vi.fn().mockResolvedValue(unauthorized());
     vi.stubGlobal('fetch', fetch);
     await expect(
@@ -64,6 +68,7 @@ describe('authenticated HTTP boundary', () => {
     const revoked = vi.fn(),
       refresh = vi.fn();
     configureAuthentication({ prepare: async () => ({}), refresh, revoked });
+    setSessionIdentity({ sessionId: 'test-session', generation: 1 });
     const fetch = vi.fn().mockImplementation(async () => unauthorized());
     vi.stubGlobal('fetch', fetch);
     await expect(requestJson('/users/me', schema)).rejects.toBeInstanceOf(ApiError);
@@ -78,6 +83,7 @@ describe('authenticated HTTP boundary', () => {
       refresh: vi.fn(),
       revoked: vi.fn(),
     });
+    setSessionIdentity({ sessionId: 'test-session', generation: 1 });
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
     const deadline = requestJson('/users/me', schema, { timeoutMs: 25 });

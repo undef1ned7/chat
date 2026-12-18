@@ -68,6 +68,7 @@ export const accessSchema = z.object({
   accessToken: z.string().min(1),
   expiresIn: z.number().int().positive(),
   sessionId: z.uuid(),
+  generation: z.number().int().nonnegative(),
 });
 export const sessionSchema = z.object({
   id: z.uuid(),

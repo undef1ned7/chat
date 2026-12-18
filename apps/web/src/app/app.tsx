@@ -1,6 +1,7 @@
 import { i18n as applicationI18n } from '@/shared/locales/i18n';
 import { useViewer, viewerKey } from '@/entities/viewer';
 import { onSessionCleared } from '@/shared/api';
+import { getSessionIdentity } from '@/shared/api/session-identity';
 import { useAppearance } from '@/features/appearance';
 import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router';
@@ -38,6 +39,27 @@ function SessionLifecycle() {
       }),
     [cache],
   );
+  useEffect(() => {
+    const identity = getSessionIdentity();
+    if (!identity) return;
+    const currentSessionId = identity.sessionId;
+    const currentGeneration = identity.generation;
+    const unwatch = cache.getQueryCache().subscribe((event) => {
+      if (event?.query?.queryKey[0] === viewerKey[0]) {
+        const newIdentity = getSessionIdentity();
+        if (
+          !newIdentity ||
+          newIdentity.sessionId !== currentSessionId ||
+          newIdentity.generation !== currentGeneration
+        ) {
+          void cache.cancelQueries();
+          cache.removeQueries({ predicate: (query) => query.queryKey[0] !== viewerKey[0] });
+          cache.setQueryData(viewerKey, null);
+        }
+      }
+    });
+    return () => unwatch();
+  }, [cache]);
   const savedTheme = viewer.data?.settings.theme;
   const savedLanguage = viewer.data?.settings.language;
   useLayoutEffect(() => {

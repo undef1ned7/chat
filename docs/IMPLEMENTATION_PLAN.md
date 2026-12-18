@@ -34,6 +34,14 @@ Security, accessibility, localization and tests accompany each implemented featu
 - P2-01/P2-02: automatic FSD boundary checks and persistent, failure-tolerant nonsecret preferences.
 - CI: build/start isolated Compose, verify frontend/liveness/readiness, always clean up its resources.
 
+## Independent Sprint 1 Authentication review corrections
+
+- P1-01 (auth review): Session identity isolation — server-provided generation, cross-tab synchronization, session identity validation on all authenticated requests, BroadcastChannel sends only sessionId.
+- P1-02 (auth review): Stale request protection — session identity checks in retry logic, unsafe mutations never auto-retry, stale refresh cannot restore cleared session.
+- P1-03 (auth review): CSRF lifecycle — separate expiry tracking, single-flight re-fetch on CSRF_REJECTED, error state cleared without infinite retries, unsafe mutations never auto-retry on CSRF errors.
+- P1-04 (auth review): Password recovery enumeration — identical generic response for all account states, constant-time processing, SMTP errors logged safely.
+- P2-01 (auth review): Trusted proxy configuration — documented for Sprint 2 deployment; IP-based rate limit isolation behind proxy to be configured at deployment.
+
 ## Mandatory prerequisite before Sprint 2 (P2-03)
 
 - Configure Vite Socket.IO WebSocket forwarding (`ws: true`) against the actual authenticated socket transport.

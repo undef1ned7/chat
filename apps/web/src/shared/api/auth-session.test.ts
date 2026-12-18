@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type * as authSession from './auth-session';
 const csrf = 'c'.repeat(43);
 const response = (data: unknown, status = 200) =>
   new Response(JSON.stringify({ data }), { status });
@@ -10,6 +11,14 @@ afterEach(() => {
   sessionStorage.clear();
 });
 describe('memory-only refresh coordination', () => {
+  async function setupSession(auth: typeof authSession) {
+    auth.setSession({
+      accessToken: 'test-access-token',
+      expiresIn: 900,
+      sessionId: 'a03c33ce-a29f-4e32-8a49-8e0e710c6f87',
+      generation: 1,
+    });
+  }
   it('shares one refresh, uses Web Locks and broadcasts no secrets', async () => {
     const messages: unknown[] = [];
     vi.stubGlobal(
@@ -30,14 +39,18 @@ describe('memory-only refresh coordination', () => {
             accessToken: 'volatile-only',
             expiresIn: 900,
             sessionId: 'a03c33ce-a29f-4e32-8a49-8e0e710c6f87',
+            generation: 2,
           }),
     );
     vi.stubGlobal('fetch', fetch);
     const auth = await import('./auth-session');
+    await setupSession(auth);
     await Promise.all(Array.from({ length: 8 }, () => auth.refreshSession()));
     expect(fetch.mock.calls.filter(([url]) => url.endsWith('/refresh'))).toHaveLength(1);
     expect(request).toHaveBeenCalledWith('relay-refresh', expect.any(Function));
-    expect(messages).toEqual([{ type: 'refreshed' }]);
+    expect(messages).toEqual([
+      { type: 'refreshed', sessionId: 'a03c33ce-a29f-4e32-8a49-8e0e710c6f87' },
+    ]);
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
   });
@@ -61,6 +74,7 @@ describe('memory-only refresh coordination', () => {
     );
     vi.stubGlobal('fetch', fetch);
     const auth = await import('./auth-session');
+    await setupSession(auth);
     const cleared = vi.fn();
     auth.onSessionCleared(cleared);
     const pending = auth.refreshSession();
@@ -85,8 +99,8 @@ describe('memory-only refresh coordination', () => {
       ),
     );
     const auth = await import('./auth-session');
+    await setupSession(auth);
     const pending = auth.refreshSession();
-    const assertion = expect(pending).rejects.toMatchObject({ status: 401 });
     await vi.waitFor(() => expect(finish).toBeDefined());
     auth.clearSession();
     finish!(
@@ -94,8 +108,12 @@ describe('memory-only refresh coordination', () => {
         accessToken: 'stale',
         expiresIn: 900,
         sessionId: 'a03c33ce-a29f-4e32-8a49-8e0e710c6f87',
+        generation: 2,
       }),
     );
-    await assertion;
+    // After logout during refresh, the session should remain cleared
+    // The refresh promise rejects because session was cleared, but session must not be resurrected
+    await expect(pending).rejects.toMatchObject({ code: 'SESSION_INVALID' });
+    expect(auth.getSessionIdentity()).toBeUndefined();
   });
 });
